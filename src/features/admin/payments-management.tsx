@@ -1,0 +1,10 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useDemoStore } from "@/lib/demo-store";
+import { formatGBP } from "@/lib/pricing";
+
+export function PaymentsManagement() {
+  const { data } = useDemoStore(); const [filter, setFilter] = useState("All payments"); const payments = useMemo(() => data.payments.filter((payment) => filter === "All payments" || payment.status === filter), [data.payments, filter]); const total = payments.filter((payment) => payment.status === "Paid").reduce((sum, payment) => sum + payment.amountPence, 0);
+  return <><div className="between"><div><div className="kicker">Simulated checkout records</div><h2>Payments</h2><p>No real card details or transactions are collected.</p></div><div className="panel"><span className="tiny muted">Recorded paid amount</span><div className="price">{formatGBP(total)}</div></div></div><div className="field" style={{ maxWidth: 220, margin: "14px 0" }}><label htmlFor="payment-filter">Payment status</label><select id="payment-filter" value={filter} onChange={(event) => setFilter(event.target.value)}><option>All payments</option>{["Paid", "Pending", "Failed", "Refunded"].map((status) => <option key={status}>{status}</option>)}</select></div>{payments.length ? <div className="table-wrap"><table className="data-table"><thead><tr><th>Transaction</th><th>Booking</th><th>Customer</th><th>Amount</th><th>Date</th><th>Status</th><th>Method</th></tr></thead><tbody>{payments.map((payment) => <tr key={payment.id}><td>{payment.reference}</td><td>{payment.bookingReference}</td><td>{payment.customerName}<div className="tiny muted">{payment.customerEmail}</div></td><td>{formatGBP(payment.amountPence)}</td><td>{payment.date}</td><td><span className={`status status--${payment.status.toLowerCase()}`}>{payment.status}</span></td><td>Demo checkout</td></tr>)}</tbody></table></div> : <div className="empty-state"><h3>No payments in this view</h3><p>Records created during demonstration checkout will appear here.</p></div>}</>;
+}
